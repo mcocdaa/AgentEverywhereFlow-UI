@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   build:
-    name: Build & Lint Check
+    name: Build, Lint & Unit Tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -35,17 +35,23 @@ jobs:
           node-version: 22
           cache: 'pnpm'
 
-      - name: Install dependencies
+      - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Verify OpenAPI client contract
+        run: pnpm contracts:check
 
       - name: Code Quality (oxlint)
         run: pnpm lint
 
-      - name: TypeScript & Vite Build
-        run: pnpm build
+      - name: Unit Tests (Vitest)
+        run: pnpm test
+
+      - name: TypeScript & Vite Build (Web Studio & Desktop)
+        run: pnpm build:all
 
   desktop-check:
-    name: Desktop Check (${{ matrix.os }})
+    name: Desktop Rust Check & Tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     strategy:
@@ -63,12 +69,16 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libxdo-dev libssl-dev
 
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 10.32.1
+
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: 'npm'
-          cache-dependency-path: desktop/package-lock.json
+          cache: 'pnpm'
 
       - name: Setup Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -78,14 +88,12 @@ jobs:
         with:
           workspaces: 'desktop/src-tauri -> target'
 
-      - name: Install Desktop npm dependencies
-        working-directory: desktop
-        run: npm ci
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
 
       - name: TypeScript & Vite Build (Desktop)
-        working-directory: desktop
-        run: npm run build
+        run: pnpm build:desktop
 
-      - name: Rust cargo check (Desktop)
+      - name: Rust cargo test (Desktop)
         working-directory: desktop/src-tauri
-        run: cargo check --all-targets
+        run: cargo test --all-targets

@@ -123,10 +123,8 @@ pub fn probe_health(host: &str, port: u16, timeout_ms: u64) -> Option<Option<Str
     None
 }
 
-fn read_daemon_json() -> Option<(String, u16)> {
-    let path = dirs::home_dir()?.join(".aef").join("daemon.json");
-    let raw = fs::read_to_string(path).ok()?;
-    let parsed: DaemonJson = serde_json::from_str(&raw).ok()?;
+fn parse_daemon_json(raw: &str) -> Option<(String, u16)> {
+    let parsed: DaemonJson = serde_json::from_str(raw).ok()?;
 
     if let Some(port) = parsed.port {
         let host = parsed
@@ -152,6 +150,12 @@ fn read_daemon_json() -> Option<(String, u16)> {
     }
 
     None
+}
+
+fn read_daemon_json() -> Option<(String, u16)> {
+    let path = dirs::home_dir()?.join(".aef").join("daemon.json");
+    let raw = fs::read_to_string(path).ok()?;
+    parse_daemon_json(&raw)
 }
 
 fn candidate_bin_dirs() -> Vec<PathBuf> {
@@ -514,4 +518,71 @@ pub async fn bootstrap_via_uv(
     })
     .await
     .map_err(|e| format!("Bootstrap task failed: {e}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn normalize_host_maps_wildcard_and_localhost_to_loopback() {
+        assert_eq!(normalize_host(""), "127.0.0.1");
+        assert_eq!(normalize_host("0.0.0.0"), "127.0.0.1");
+        assert_eq!(normalize_host("localhost"), "127.0.0.1");
+        assert_eq!(normalize_host("::"), "127.0.0.1");
+        assert_eq!(normalize_host(" 127.0.0.1 "), "127.0.0.1");
+        assert_eq!(normalize_host("192.168.1.42"), "192.168.1.42");
+    }
+
+    #[test]
+    fn parse_daemon_json_supports_host_port_and_url_fallback() {
+        assert_eq!(
+            parse_daemon_json(r#"{"host":"0.0.0.0","port":8123}"#),
+            Some(("127.0.0.1".to_string(), 8123))
+        );
+        assert_eq!(
+            parse_daemon_json(r#"{"url":"http://localhost:8999/api"}"#),
+            Some(("127.0.0.1".to_string(), 8999))
+        );
+        assert_eq!(parse_daemon_json(r#"{"host":"127.0.0.1"}"#), None);
+        assert_eq!(parse_daemon_json("not-json"), None);
+    }
+
+    #[test]
+    fn probe_health_parses_live_ok_and_rejects_non_200() {
+        let listener = TcpListener::bind("127.0.0.1:0").expect("bind ephemeral port");
+        let port = listener.local_addr().unwrap().port();
+        let handle = thread::spawn(move || {
+            if let Ok((mut stream, _)) = listener.accept() {
+                let mut req_buf = [0u8; 512];
+                let _ = stream.read(&mut req_buf);
+                let body = r#"{"status":"ok","version":"0.2.1rc1"}"#;
+                let resp = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                    body.len(),
+                    body
+                );
+                let _ = stream.write_all(resp.as_bytes());
+            }
+        });
+
+        let result = probe_health("127.0.0.1", port, 1000);
+        handle.join().unwrap();
+        assert_eq!(result, Some(Some("0.2.1rc1".to_string())));
+
+        let err_listener = TcpListener::bind("127.0.0.1:0").expect("bind ephemeral port");
+        let err_port = err_listener.local_addr().unwrap().port();
+        let err_handle = thread::spawn(move || {
+            if let Ok((mut stream, _)) = err_listener.accept() {
+                let mut req_buf = [0u8; 512];
+                let _ = stream.read(&mut req_buf);
+                let resp = "HTTP/1.1 500 Internal Server Error\r\nConnection: close\r\n\r\nerr";
+                let _ = stream.write_all(resp.as_bytes());
+            }
+        });
+
+        let err_result = probe_health("127.0.0.1", err_port, 1000);
+        err_handle.join().unwrap();
+        assert_eq!(err_result, None);
+    }
 }

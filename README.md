@@ -26,7 +26,7 @@
 - 🎯 **Isolated Viewport Monitor & Active Target Switcher** — Live pixel-accurate `(0, 0, width, height)` target frame stream with interactive `(X, Y)` cursor HUD, dynamic radar ripple markers, fullscreen inspection, and in-place target switching across bound pools or live desktop windows.
 - ⚡ **Token-Streaming CoT & CodeAct Dialogue** — Bidirectional WebSocket stream rendering live `reasoning_delta` / `talk_delta` tokens smoothly alongside CodeAct Python blocks, tool-call telemetry, and `?session=<id>` URL deep-linking.
 - ⚙️ **Zero-Terminal Model & API Key Settings** — Built-in provider presets (OpenAI, DeepSeek, OpenRouter, Ollama, Custom), write-only API key setup with masked preview, default execution/permission modes, and global hotkey display.
-- 🛡️ **Human-in-the-Loop Guarded Mode & Workflow Export** — Toggle autonomous (`AUTO`) vs. supervised (`MANUAL`) approval gates on the fly; export trajectories to Python (`.py`), YAML (`.yaml`), Markdown (`.md`), or JSON with one-click Dry-Run replay.
+- 🛡️ **Human-in-the-Loop Guarded Mode & Workflow Export** — Toggle autonomous (`AUTO`) vs. supervised (`MANUAL`) approval gates on the fly; export trajectories to Python (`.py`), YAML (`.yaml`), or Markdown (`.md`) from the daemon (plus client-formatted `.json` workflow views) with one-click Dry-Run replay.
 - 🧩 **Companion Desktop Launcher (`desktop/`)** — Lightweight Tauri v2 companion app in [`desktop/`](desktop/) providing system tray, global summon hotkey (`Alt+Space`), hover/drag visual picker overlay, click-through target border, and one-click escalation (`?session=<id>`) into this Studio console.
 
 ---
@@ -54,8 +54,8 @@ Run the Vite development server against a running `aef serve` backend (`http://1
 git clone https://github.com/mcocdaa/AgentEverywhereFlow-UI.git
 cd AgentEverywhereFlow-UI
 
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 Open **`http://localhost:5173`** in your browser. Vite proxies `/api` HTTP and WebSocket traffic to `http://127.0.0.1:8000` by default (see `vite.config.ts`). To connect to a different host or port at runtime, click the **Online / Offline** status pill in the Studio header to set a custom Backend Endpoint URL (saved in `localStorage['aef_api_base']`).
@@ -80,31 +80,32 @@ flowchart LR
         Launcher["Global Hotkey + Visual Picker + Floating Bar"]
     end
 
-    subgraph WebUI["AgentEverywhereFlow-UI (React 19 + Vite)"]
-        UI["Studio Console (Thumbnail Picker + Viewport + CoT + Settings)"]
-        REST["REST Client (src/api/client.ts)"]
-        WS["WebSocket Hook (useSessionSocket.ts)"]
+    subgraph WebUI["AgentEverywhereFlow-UI (pnpm Workspace)"]
+        UI["Studio Console (React 19 + Vite + Tailwind v4)"]
+        Client["Shared @aeflow/client (OpenAPI Types + REST + Stream Reducer)"]
     end
 
     subgraph Backend["AgentEverywhereFlow (aef serve)"]
-        API["FastAPI /api/v1 + /ws"]
-        Runtime["ChatSession + ActionDriver + CDP + Capturer"]
+        API["FastAPI /api/v1 + /ws (openapi.json)"]
+        Runtime["ChatSession + ActionBackend (OS / CDP) + Capturer"]
     end
 
     Launcher -- "Open Studio (?session=id)" --> UI
-    Launcher -- "Localhost REST / WS" --> API
-    UI --> REST & WS
-    REST -- "HTTP JSON / JPEG / Config" --> API
-    WS -- "Bidirectional Streaming Events" --> API
+    Launcher --> Client
+    UI --> Client
+    Client -- "HTTP JSON / JPEG / WS Stream" --> API
     API --> Runtime
 ```
 
 | Command | Description |
 | :--- | :--- |
-| `npm run dev` | Start Vite development server with HMR at `http://localhost:5173` |
-| `npm run build` | Run TypeScript project references check (`tsc -b`) and bundle production assets into `dist/` |
-| `npm run lint` | Run fast static analysis with `oxlint` |
-| `npm run preview` | Preview the production bundle locally |
+| `pnpm dev` | Start Web Studio Vite dev server with HMR at `http://localhost:5173` |
+| `pnpm test` | Run Vitest unit, OpenAPI contract, isolation, and hygiene tests |
+| `pnpm lint` | Run fast static analysis with `oxlint` across all workspace packages |
+| `pnpm contracts:check` | Verify `@aeflow/client` types match `packages/aeflow-client/schema/openapi.json` |
+| `pnpm build` | Typecheck (`tsc -b`) and build Web Studio production assets into `dist/` |
+| `pnpm build:desktop` | Typecheck and build Desktop frontend assets into `desktop/dist/` |
+| `pnpm preview` | Preview the Web Studio production bundle locally |
 
 ---
 

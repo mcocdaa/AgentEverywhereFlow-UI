@@ -26,7 +26,7 @@
 - 🎯 **隔离视口实时监控与活跃目标切换** — 严格对齐 `(0, 0, width, height)` 局部坐标契约，内置 `(X, Y)` 鼠标坐标 HUD、动作落点动态雷达波纹、全屏检视，以及视口顶部一键切换会话目标池或活动窗口。
 - ⚡ **Token 级流式思维链与动作流** — 基于双向 WebSocket 事件总线，平滑流式呈现 `reasoning_delta` / `talk_delta` 实时推理输出、CodeAct Python 代码载荷，并支持 `?session=<id>` URL 深度直达会话。
 - ⚙️ **零终端模型与密钥配置** — 内置服务商快捷预设（OpenAI、DeepSeek、OpenRouter、Ollama、自定义）、仅写入不回显明文的 API 密钥管理、默认执行/审批模式及全局召唤快捷键展示。
-- 🛡️ **人机协同安全审批门控与工作流导出** — 运行时一键切换全自动（`AUTO`）与人工审批（`MANUAL`）模式；支持导出可执行 Python（`.py`）、YAML（`.yaml`）、Markdown 审计报告（`.md`）与 JSON 轨迹，并支持 Dry-Run 预演回放。
+- 🛡️ **人机协同安全审批门控与工作流导出** — 运行时一键切换全自动（`AUTO`）与人工审批（`MANUAL`）模式；支持从后端导出可执行 Python（`.py`）、YAML（`.yaml`）与 Markdown 审计报告（`.md`）（并在前端格式化预览 `.json` 工作流），支持 Dry-Run 预演回放。
 - 🧩 **轻量级桌面端伴侣（`desktop/`）** — 位于 [`desktop/`](desktop/) 的 Tauri v2 桌面端，提供系统托盘、全局召唤快捷键（`Alt+Space`）、悬停/框选可视化拾取器、点击穿透目标发光边框，以及一键跳转本工作台（`?session=<id>`）。
 
 ---
@@ -54,8 +54,8 @@ aef serve --host 127.0.0.1 --port 8000
 git clone https://github.com/mcocdaa/AgentEverywhereFlow-UI.git
 cd AgentEverywhereFlow-UI
 
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 在浏览器打开 **`http://localhost:5173`**。开发模式下 Vite 默认将 `/api` 的 HTTP 与 WebSocket 请求代理至 `http://127.0.0.1:8000`（见 `vite.config.ts`）。如需运行时切换自定义后端地址或端口，请直接点击顶部状态胶囊打开**后端服务连接设置**（配置保存在浏览器 `localStorage['aef_api_base']` 中）。
@@ -80,31 +80,32 @@ flowchart LR
         Launcher["全局热键 + 可视化拾取器 + 悬浮指令栏"]
     end
 
-    subgraph WebUI["AgentEverywhereFlow-UI (React 19 + Vite)"]
-        UI["工作台控制台 (缩略图选择器 + 视口监控 + 思维链 + 模型设置)"]
-        REST["REST 客户端 (src/api/client.ts)"]
-        WS["WebSocket Hook (useSessionSocket.ts)"]
+    subgraph WebUI["AgentEverywhereFlow-UI (pnpm 工作区)"]
+        UI["工作台控制台 (React 19 + Vite + Tailwind v4)"]
+        Client["共享 @aeflow/client (OpenAPI 类型 + REST + 流式状态机)"]
     end
 
     subgraph Backend["AgentEverywhereFlow (aef serve)"]
-        API["FastAPI /api/v1 + /ws"]
-        Runtime["ChatSession + ActionDriver + CDP + Capturer"]
+        API["FastAPI /api/v1 + /ws (openapi.json)"]
+        Runtime["ChatSession + ActionBackend (OS / CDP) + Capturer"]
     end
 
     Launcher -- "打开工作台 (?session=id)" --> UI
-    Launcher -- "本地 REST / WS" --> API
-    UI --> REST & WS
-    REST -- "HTTP JSON / JPEG / Config" --> API
-    WS -- "双向流式事件" --> API
+    Launcher --> Client
+    UI --> Client
+    Client -- "HTTP JSON / JPEG / WS 流" --> API
     API --> Runtime
 ```
 
 | 命令 | 说明 |
 | :--- | :--- |
-| `npm run dev` | 启动 Vite 热更新开发服务器（`http://localhost:5173`） |
-| `npm run build` | 执行 TypeScript 类型检查（`tsc -b`）并打包生产静态资源至 `dist/` |
-| `npm run lint` | 使用 `oxlint` 执行静态代码检查 |
-| `npm run preview` | 在本地预览生产环境构建产物 |
+| `pnpm dev` | 启动 Web Studio 热更新开发服务器（`http://localhost:5173`） |
+| `pnpm test` | 运行 Vitest 客户端契约、流式状态机与隔离性单元测试 |
+| `pnpm lint` | 使用 `oxlint` 检查整个工作区代码质量 |
+| `pnpm contracts:check` | 校验 `@aeflow/client` 生成类型与 `openapi.json` 一致 |
+| `pnpm build` | 执行 TypeScript 检查（`tsc -b`）并打包 Web Studio 至 `dist/` |
+| `pnpm build:desktop` | 执行桌面端 TypeScript 检查并打包至 `desktop/dist/` |
+| `pnpm preview` | 本地预览 Web Studio 生产构建产物 |
 
 ---
 

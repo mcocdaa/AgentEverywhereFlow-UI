@@ -45,7 +45,7 @@ On startup (`discover_or_start_daemon` in `src-tauri/src/daemon.rs`):
 
 ### Prerequisites
 
-- **Node.js** 20+ (`npm`)
+- **Node.js** 20+ & **pnpm** 10+
 - **Rust** 1.77+ (`cargo`, `rustc`)
 - **Linux system libs** (Ubuntu/Debian): `libwebkit2gtk-4.1-dev`, `libgtk-3-dev`, `libayatana-appindicator3-dev`
 - **Python backend** (optional for browser preview, required for live automation):
@@ -55,37 +55,34 @@ On startup (`discover_or_start_daemon` in `src-tauri/src/daemon.rs`):
 
 ### Frontend Preview Mode (Plain Browser)
 
-All 4 views (`command`, `picker`, `border`, `pill`) run interactively in a normal browser with graceful mock fallbacks and a subtle bottom preview switcher:
+All 4 views (`command`, `picker`, `border`, `pill`) run interactively in a normal browser using isolated preview fixtures (`src/lib/previewFixture.ts`, never loaded by the production fail-fast daemon API client):
 
 ```bash
-cd desktop
-npm install
-npm run dev
+# From repository root
+pnpm install
+pnpm --filter aeflow-desktop dev
 # Open http://localhost:1420
 ```
 
 ### Full Native Desktop Development (Tauri v2)
 
 ```bash
-cd desktop
-npm install
-npm run tauri dev
+pnpm install
+pnpm --filter aeflow-desktop tauri dev
 ```
 
-### Typecheck, Build & Rust Verification
+### Typecheck, Build & Rust Tests
 
 ```bash
-cd desktop
-npx tsc --noEmit
-npm run build
-cd src-tauri && cargo check
+pnpm build:desktop
+pnpm test
+cd desktop/src-tauri && cargo test
 ```
 
 ### Packaging Native Installers (`.dmg`, `.msi`, `.AppImage`, `.deb`)
 
 ```bash
-cd desktop
-npm run tauri build
+pnpm --filter aeflow-desktop tauri build
 ```
 
 ---

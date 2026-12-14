@@ -6,10 +6,16 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:desktop": "pnpm --filter aeflow-desktop build",
+    "build:all": "pnpm build && pnpm build:desktop",
     "lint": "oxlint",
+    "test": "vitest run",
+    "contracts:generate": "node scripts/generate-client-types.mjs",
+    "contracts:check": "node scripts/generate-client-types.mjs --check",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@aeflow/client": "workspace:*",
     "clsx": "^2.1.1",
     "lucide-react": "^1.78.0",
     "react": "^19.3.1",
@@ -25,6 +31,7 @@
     "oxlint": "^1.95.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~7.0.2",
-    "vite": "^8.3.8"
+    "vite": "^8.3.8",
+    "vitest": "^4.1.0"
   }
 }

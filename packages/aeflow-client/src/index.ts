@@ -1,0 +1,57 @@
+export { AEFlowClient, ApiError } from './client.ts'
+export type { AEFlowClientOptions, ApiErrorCode } from './client.ts'
+
+export {
+  EMPTY_STREAMING,
+  createInitialStreamState,
+  extractActionMarkersFromEvent,
+  extractDeltaChunk,
+  getEventKey,
+  isDeltaEvent,
+  mergeHistoryEvents,
+  parsePendingApproval,
+  reduceSessionEvent,
+} from './stream.ts'
+export type { SessionEventEffects, SessionStreamState } from './stream.ts'
+
+export { OPENAPI_PATHS, OPENAPI_SPEC_VERSION } from './types.ts'
+export type {
+  ActionMarker,
+  AppConfigResponse,
+  ApprovalStatusResponse,
+  CdpTargetInfo,
+  CdpTargetsResponse,
+  ConfigPatch,
+  ConfigResponse,
+  CreateSessionRequest,
+  ExecutionMode,
+  ExportSessionResponse,
+  GlobalBusEvent,
+  HealthResponse,
+  OpenApiPath,
+  PatchConfigRequest,
+  PendingApproval,
+  PermissionMode,
+  PermissionStatusResponse,
+  Rect,
+  RegionSpec,
+  RunWorkflowRequest,
+  RunWorkflowResponse,
+  SendMessageRequest,
+  SessionDetail,
+  SessionEvent,
+  SessionEventType,
+  SessionHistory,
+  SessionState,
+  SessionSummary,
+  SessionTargetInfo,
+  StatusMessageResponse,
+  StreamingTextState,
+  SubmitApprovalRequest,
+  SwitchTargetRequest,
+  SwitchTargetResponse,
+  TargetInfo,
+  TargetType,
+  UpdateSessionRequest,
+  UpdateSessionResponse,
+} from './types.ts'

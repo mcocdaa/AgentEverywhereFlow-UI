@@ -31,7 +31,13 @@ import { CopyCommandButton } from '../components/CopyCommandButton'
 import { AEFlowMark, EnterReturnIcon, TargetTypeIcon } from '../components/Icons'
 import { InlineConfigDrawer } from '../components/InlineConfigDrawer'
 import type { Locale, Translations } from '../i18n/translations'
-import { ApiError, DEMO_TARGETS, desktopApi } from '../lib/api'
+import { ApiError, desktopApi } from '../lib/api'
+import {
+  PREVIEW_TARGETS,
+  PREVIEW_TARGET_IDS,
+  getPreviewConfig,
+  patchPreviewConfig,
+} from '../lib/previewFixture'
 import {
   bootstrapViaUv,
   collapseToPill,
@@ -104,8 +110,6 @@ interface CommandPopupProps {
   onSelectionChange?: (selection: PickerSelectionPayload) => void
 }
 
-const DEMO_TARGET_IDS = new Set(DEMO_TARGETS.map((item) => item.target_id))
-
 function summarizeAction(payload: Record<string, unknown>): { summary: string; detail: string } {
   // Unwrap Guarded Mode action_proposed envelope: { type: "guarded", payload: { action, ... } }
   const nested =
@@ -161,7 +165,7 @@ export function CommandPopup({
   const [bootstrapError, setBootstrapError] = useState<string | null>(null)
 
   const [selectedTargets, setSelectedTargets] = useState<TargetInfo[]>(() =>
-    initialSelection?.targets ?? (isTauri() ? [] : [DEMO_TARGETS[1]]),
+    initialSelection?.targets ?? (isTauri() ? [] : [PREVIEW_TARGETS[1]]),
   )
   const [selectedRegion, setSelectedRegion] = useState<RegionSpec | undefined>(
     initialSelection?.region,
@@ -221,7 +225,7 @@ export function CommandPopup({
     setScrollHints((prev) => (prev.top === top && prev.bottom === bottom ? prev : { top, bottom }))
   }, [])
 
-  // Hydrate real default target from live daemon so first-run submit never sends mock DEMO_TARGETS
+  // Hydrate real default target from live daemon so first-run submit never sends browser preview fixtures
   const hydrateLiveDefaultTarget = useCallback(async () => {
     if (!desktopApi.isLive()) return
     try {
@@ -231,9 +235,9 @@ export function CommandPopup({
         liveTargets.find((item) => item.target_type === 'window' && !item.is_minimized) ??
         liveTargets[0]
       setSelectedTargets((prev) => {
-        const isUnsetOrDemo =
-          prev.length === 0 || prev.every((item) => DEMO_TARGET_IDS.has(item.target_id))
-        return isUnsetOrDemo ? [preferred] : prev
+        const isUnsetOrPreview =
+          prev.length === 0 || prev.every((item) => PREVIEW_TARGET_IDS.has(item.target_id))
+        return isUnsetOrPreview ? [preferred] : prev
       })
     } catch {
       // ignore transient target list failure
@@ -252,12 +256,18 @@ export function CommandPopup({
           void hydrateLiveDefaultTarget()
         }
         try {
-          const cfg = await desktopApi.getConfig()
-          setConfig(cfg)
-          if (cfg.default_mode) setMode(cfg.default_mode)
-          if (cfg.default_permission) setPermissionMode(cfg.default_permission)
-          if (cfg.api_key_set === false) {
-            setShowConfigDrawer(true)
+          const cfg = desktopApi.isLive()
+            ? await desktopApi.getConfig()
+            : !isTauri()
+              ? getPreviewConfig()
+              : null
+          if (cfg) {
+            setConfig(cfg)
+            if (cfg.default_mode) setMode(cfg.default_mode)
+            if (cfg.default_permission) setPermissionMode(cfg.default_permission)
+            if (cfg.api_key_set === false) {
+              setShowConfigDrawer(true)
+            }
           }
         } catch {
           // config endpoint may not exist on older daemons
@@ -579,7 +589,10 @@ export function CommandPopup({
   }, [hydrateLiveDefaultTarget, t.installFailed, t.installingViaUv])
 
   const handleSaveConfig = useCallback(async (patch: ConfigPatch) => {
-    const updated = await desktopApi.patchConfig(patch)
+    const updated =
+      !desktopApi.isLive() && !isTauri()
+        ? patchPreviewConfig(patch)
+        : await desktopApi.patchConfig(patch)
     setConfig(updated)
     if (updated.api_key_set) {
       window.setTimeout(() => setShowConfigDrawer(false), 750)

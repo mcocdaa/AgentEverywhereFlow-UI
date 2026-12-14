@@ -12,7 +12,12 @@ import {
 import { CopyCommandButton } from '../components/CopyCommandButton'
 import { TargetTypeIcon } from '../components/Icons'
 import type { Translations } from '../i18n/translations'
-import { DEMO_TARGETS, desktopApi } from '../lib/api'
+import { desktopApi } from '../lib/api'
+import {
+  PREVIEW_CDP_TARGETS,
+  PREVIEW_TARGETS,
+  hitTestPreviewTarget,
+} from '../lib/previewFixture'
 import {
   closePickerAndOpenCommand,
   getPickerGeometry,
@@ -346,23 +351,38 @@ export function VisualPicker({ t, onToggleLocale, daemonUrl = null }: VisualPick
   const refreshTargets = useCallback(async () => {
     setLoadingTargets(true)
     try {
+      if (!desktopApi.isLive()) {
+        const fallback = inNativeTauri ? [] : PREVIEW_TARGETS
+        targetsRef.current = fallback
+        setTargets(fallback)
+        return
+      }
       const list = await desktopApi.listTargets()
       targetsRef.current = list
       setTargets(list)
+    } catch {
+      targetsRef.current = []
+      setTargets([])
     } finally {
       setLoadingTargets(false)
     }
-  }, [])
+  }, [inNativeTauri])
 
   const refreshCdp = useCallback(async () => {
     setLoadingCdp(true)
     try {
+      if (!desktopApi.isLive()) {
+        setCdpTargets(inNativeTauri ? [] : PREVIEW_CDP_TARGETS)
+        return
+      }
       const list = await desktopApi.listCdpTargets()
       setCdpTargets(list)
+    } catch {
+      setCdpTargets([])
     } finally {
       setLoadingCdp(false)
     }
-  }, [])
+  }, [inNativeTauri])
 
   useEffect(() => {
     void getSelfPid().then((pid) => {
@@ -501,6 +521,16 @@ export function VisualPicker({ t, onToggleLocale, daemonUrl = null }: VisualPick
       lastProbeAtRef.current = now
 
       const seq = ++probeSeqRef.current
+      if (!desktopApi.isLive()) {
+        if (!inNativeTauri) {
+          const previewHit = hitTestPreviewTarget(osPt.x, osPt.y)
+          hoveredTargetRef.current = previewHit
+          setHoveredTarget((prev) =>
+            prev?.target_id === previewHit.target_id ? prev : previewHit,
+          )
+        }
+        return
+      }
       void desktopApi
         .targetAtPoint(osPt.x, osPt.y, selfPidRef.current)
         .then((hit) => {
@@ -584,13 +614,19 @@ export function VisualPicker({ t, onToggleLocale, daemonUrl = null }: VisualPick
       )
 
     if (!chosen) {
-      try {
-        const hit = await desktopApi.targetAtPoint(osPt.x, osPt.y, selfPidRef.current)
-        if (hit && !isSelfOverlayTarget(hit, selfPidRef.current)) {
-          chosen = hit
+      if (!desktopApi.isLive()) {
+        if (!inNativeTauri) {
+          chosen = hitTestPreviewTarget(osPt.x, osPt.y)
         }
-      } catch {
-        // ignore transient lookup error
+      } else {
+        try {
+          const hit = await desktopApi.targetAtPoint(osPt.x, osPt.y, selfPidRef.current)
+          if (hit && !isSelfOverlayTarget(hit, selfPidRef.current)) {
+            chosen = hit
+          }
+        } catch {
+          // ignore transient lookup error
+        }
       }
     }
 
@@ -655,7 +691,7 @@ export function VisualPicker({ t, onToggleLocale, daemonUrl = null }: VisualPick
       {/* Browser-preview mock desktop windows underneath Hover canvas so hover/snap works interactively */}
       {!inNativeTauri && mode === 'hover' && (
         <div className="pointer-events-none fixed inset-0">
-          {DEMO_TARGETS.filter((item) => item.target_type === 'window' && !item.is_minimized).map(
+          {PREVIEW_TARGETS.filter((item) => item.target_type === 'window' && !item.is_minimized).map(
             (win) => (
               <div
                 key={win.target_id}

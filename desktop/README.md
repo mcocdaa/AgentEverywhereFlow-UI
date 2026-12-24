@@ -1,5 +1,7 @@
 # AEFlow Desktop
 
+> Status: active | Authority: ai-derived
+
 Lightweight **Tauri v2 (Rust) + React 19 + Tailwind CSS v4** desktop companion for [AgentEverywhereFlow](https://github.com/mcocdaa/AgentEverywhereFlow).
 
 Built around a calm, frameless, Raycast / Codex / Zoom-Screen-Share interaction model: summon from anywhere via global shortcut, visually pick a window / custom region / headless browser tab, type naturally with streaming execution, and stay completely out of the target viewport's way.

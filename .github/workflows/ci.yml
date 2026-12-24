@@ -41,6 +41,9 @@ jobs:
       - name: Verify OpenAPI client contract
         run: pnpm contracts:check
 
+      - name: Verify documentation architecture & links
+        run: pnpm docs:check
+
       - name: Code Quality (oxlint)
         run: pnpm lint
 

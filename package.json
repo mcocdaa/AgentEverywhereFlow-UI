@@ -12,6 +12,7 @@
     "test": "vitest run",
     "contracts:generate": "node scripts/generate-client-types.mjs",
     "contracts:check": "node scripts/generate-client-types.mjs --check",
+    "docs:check": "node scripts/check-docs-architecture.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

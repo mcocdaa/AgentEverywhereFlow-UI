@@ -186,6 +186,14 @@ jobs:
           path: release-assets
           merge-multiple: true
 
+      - name: Generate SHA256SUMS checksums
+        run: |
+          (
+            cd release-assets
+            find . -maxdepth 1 -type f ! -name SHA256SUMS -printf '%f\n' | sort | xargs sha256sum > SHA256SUMS
+          )
+          cat release-assets/SHA256SUMS
+
       - name: List collected release assets
         run: ls -lh release-assets/
 
@@ -194,6 +202,7 @@ jobs:
         with:
           tag_name: ${{ github.ref_name }}
           files: |
+            release-assets/SHA256SUMS
             release-assets/webui-dist.zip
             release-assets/*.dmg
             release-assets/*.AppImage

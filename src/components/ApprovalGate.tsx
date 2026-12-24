@@ -22,6 +22,7 @@ export const ApprovalGate: React.FC<ApprovalGateProps> = ({
   useEffect(() => {
     if (!showReasonInput) return
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing || e.keyCode === 229) return
       if (e.key === 'Escape') {
         setShowReasonInput(false)
       }

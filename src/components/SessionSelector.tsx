@@ -14,6 +14,7 @@ import {
 import type { SessionDetail, SessionSummary } from '../api/types'
 import { useLanguage } from '../i18n/LanguageContext'
 import { formatTargetTitle } from '../i18n/translations'
+import { Tooltip } from './Tooltip'
 
 interface SessionSelectorProps {
   sessions: SessionSummary[]
@@ -56,6 +57,7 @@ export const SessionSelector: React.FC<SessionSelectorProps> = ({
       }
     }
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing || e.keyCode === 229) return
       if (e.key === 'Escape') {
         if (editingSessionId) {
           setEditingSessionId(null)
@@ -179,38 +181,37 @@ export const SessionSelector: React.FC<SessionSelectorProps> = ({
   return (
     <div ref={containerRef} className="relative select-none min-w-0">
       {/* Trigger Button */}
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        className={`flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer shadow-sm border max-w-[140px] lg:max-w-[175px] xl:max-w-[320px] min-w-0 overflow-hidden ${
-          isOpen
-            ? 'bg-slate-900 border-indigo-500 text-white shadow-indigo-500/20'
-            : 'bg-slate-950/80 hover:bg-slate-900 text-slate-200 border-slate-700/80 hover:border-slate-600'
-        }`}
-        title={currentTitle}
-      >
-        {activeSession && isTargetDisplay(activeSession.target.target_id) ? (
-          <Monitor className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-        ) : (
-          <AppWindow className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
-        )}
-
-        <span className="truncate flex-1 text-left font-medium">
-          {currentTitle}
-        </span>
-
-        {activeSessionId && (
-          <span className="hidden xl:inline-block text-[10px] text-slate-400 font-mono bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 shrink-0">
-            {activeSessionId.slice(0, 8)}
-          </span>
-        )}
-
-        <ChevronDown
-          className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0 ${
-            isOpen ? 'rotate-180 text-indigo-400' : ''
+      <Tooltip content={currentTitle} side="bottom" className="inline-flex min-w-0">
+        <button
+          type="button"
+          onClick={() => setIsOpen((prev) => !prev)}
+          className={`flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer shadow-sm border max-w-[140px] lg:max-w-[175px] xl:max-w-[320px] min-w-0 overflow-hidden ${
+            isOpen
+              ? 'bg-slate-900 border-indigo-500 text-slate-100 shadow-indigo-500/20'
+              : 'bg-slate-950/80 hover:bg-slate-900 text-slate-200 border-slate-700/80 hover:border-slate-600'
           }`}
-        />
-      </button>
+        >
+          {activeSession && isTargetDisplay(activeSession.target.target_id) ? (
+            <Monitor className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400 shrink-0" />
+          ) : (
+            <AppWindow className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400 shrink-0" />
+          )}
+
+          <span className="truncate flex-1 text-left font-medium">{currentTitle}</span>
+
+          {activeSessionId && (
+            <span className="hidden xl:inline-block text-[10px] text-slate-400 font-mono bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 shrink-0">
+              {activeSessionId.slice(0, 8)}
+            </span>
+          )}
+
+          <ChevronDown
+            className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0 ${
+              isOpen ? 'rotate-180 text-indigo-500 dark:text-indigo-400' : ''
+            }`}
+          />
+        </button>
+      </Tooltip>
 
       {/* Dropdown Popover */}
       {isOpen && (
@@ -237,7 +238,7 @@ export const SessionSelector: React.FC<SessionSelectorProps> = ({
                 </button>
               )}
             </div>
-            <span className="text-[10px] text-slate-400 font-mono px-2 py-1 rounded bg-slate-900 border border-slate-800 shrink-0">
+            <span className="text-[10px] text-slate-400 font-mono tabular-nums px-2 py-1 rounded bg-slate-900 border border-slate-800 shrink-0">
               {filteredSessions.length}/{sessions.length}
             </span>
           </div>
@@ -267,7 +268,7 @@ export const SessionSelector: React.FC<SessionSelectorProps> = ({
                     }}
                     className={`group relative rounded-xl p-2.5 transition flex items-center gap-3 cursor-pointer ${
                       isActive
-                        ? 'bg-indigo-600/15 border border-indigo-500/40 text-white'
+                        ? 'bg-indigo-600/15 border border-indigo-500/40 text-slate-100'
                         : 'hover:bg-slate-800/60 text-slate-300 border border-transparent'
                     }`}
                   >
@@ -311,22 +312,26 @@ export const SessionSelector: React.FC<SessionSelectorProps> = ({
                             className="flex-1 bg-slate-950 text-slate-100 text-xs px-2 py-1 rounded border border-indigo-500 focus:outline-none"
                             placeholder={t('sessions.editTitle')}
                           />
-                          <button
-                            type="submit"
-                            disabled={isSubmitting || !editingTitle.trim()}
-                            className="p-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white transition disabled:opacity-40"
-                            title={t('sessions.save')}
-                          >
-                            <Check className="w-3.5 h-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={handleCancelRename}
-                            className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
-                            title={t('sessions.cancel')}
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
+                          <Tooltip content={t('sessions.save')}>
+                            <button
+                              type="submit"
+                              disabled={isSubmitting || !editingTitle.trim()}
+                              aria-label={t('sessions.save')}
+                              className="p-1 rounded bg-indigo-600 hover:bg-indigo-500 text-white transition disabled:opacity-40"
+                            >
+                              <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                            </button>
+                          </Tooltip>
+                          <Tooltip content={t('sessions.cancel')}>
+                            <button
+                              type="button"
+                              onClick={handleCancelRename}
+                              aria-label={t('sessions.cancel')}
+                              className="p-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition"
+                            >
+                              <X className="w-3.5 h-3.5" aria-hidden="true" />
+                            </button>
+                          </Tooltip>
                         </form>
                       ) : (
                         <>
@@ -340,7 +345,7 @@ export const SessionSelector: React.FC<SessionSelectorProps> = ({
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center gap-2 mt-0.5 text-[10px] text-slate-400">
+                          <div className="flex items-center gap-2 mt-0.5 text-[10px] text-slate-400 tabular-nums">
                             <span className="font-mono text-slate-400">
                               #{s.session_id.slice(0, 8)}
                             </span>
@@ -370,48 +375,55 @@ export const SessionSelector: React.FC<SessionSelectorProps> = ({
                         onClick={(e) => e.stopPropagation()}
                       >
                         {isDeleting ? (
-                          <div className="flex items-center gap-1 bg-rose-950/80 border border-rose-600/50 p-1 rounded-lg animate-in fade-in duration-100">
-                            <button
-                              type="button"
-                              onClick={(e) => handleConfirmDelete(e, s.session_id)}
-                              disabled={isSubmitting}
-                              className="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-medium transition cursor-pointer flex items-center gap-1"
-                              title={t('sessions.confirmDelete')}
-                            >
-                              {isSubmitting ? (
-                                <RotateCw className="w-3 h-3 animate-spin" />
-                              ) : (
-                                <Trash2 className="w-3 h-3" />
-                              )}
-                              <span>{t('sessions.confirmDelete')}</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={handleCancelDelete}
-                              className="p-1 rounded text-slate-400 hover:text-slate-200 transition"
-                              title={t('sessions.cancel')}
-                            >
-                              <X className="w-3 h-3" />
-                            </button>
+                          <div className="flex items-center gap-1 bg-rose-500/15 border border-rose-600/50 p-1 rounded-lg animate-in fade-in duration-100">
+                            <Tooltip content={t('sessions.confirmDelete')}>
+                              <button
+                                type="button"
+                                onClick={(e) => handleConfirmDelete(e, s.session_id)}
+                                disabled={isSubmitting}
+                                className="px-2 py-0.5 rounded bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-medium transition cursor-pointer flex items-center gap-1"
+                              >
+                                {isSubmitting ? (
+                                  <RotateCw className="w-3 h-3 animate-spin" aria-hidden="true" />
+                                ) : (
+                                  <Trash2 className="w-3 h-3" aria-hidden="true" />
+                                )}
+                                <span>{t('sessions.confirmDelete')}</span>
+                              </button>
+                            </Tooltip>
+                            <Tooltip content={t('sessions.cancel')}>
+                              <button
+                                type="button"
+                                onClick={handleCancelDelete}
+                                aria-label={t('sessions.cancel')}
+                                className="p-1 rounded text-slate-400 hover:text-slate-100 transition"
+                              >
+                                <X className="w-3 h-3" aria-hidden="true" />
+                              </button>
+                            </Tooltip>
                           </div>
                         ) : (
                           <div className="flex items-center gap-1 opacity-70 group-hover:opacity-100 transition">
-                            <button
-                              type="button"
-                              onClick={(e) => handleStartRename(e, s)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-300 hover:bg-slate-800 transition cursor-pointer"
-                              title={t('sessions.rename')}
-                            >
-                              <Pencil className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={(e) => handleStartDelete(e, s.session_id)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-950/40 transition cursor-pointer"
-                              title={t('sessions.delete')}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                            <Tooltip content={t('sessions.rename')}>
+                              <button
+                                type="button"
+                                onClick={(e) => handleStartRename(e, s)}
+                                aria-label={t('sessions.rename')}
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-500 dark:hover:text-indigo-300 hover:bg-slate-800 transition cursor-pointer"
+                              >
+                                <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                              </button>
+                            </Tooltip>
+                            <Tooltip content={t('sessions.delete')}>
+                              <button
+                                type="button"
+                                onClick={(e) => handleStartDelete(e, s.session_id)}
+                                aria-label={t('sessions.delete')}
+                                className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 hover:bg-rose-500/15 transition cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                              </button>
+                            </Tooltip>
                           </div>
                         )}
                       </div>
@@ -424,7 +436,7 @@ export const SessionSelector: React.FC<SessionSelectorProps> = ({
 
           {/* 3. Popover Footer */}
           <div className="p-2.5 px-3 border-t border-slate-800/80 bg-slate-950/60 flex items-center justify-between text-xs text-slate-400">
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] text-slate-400 tabular-nums">
               {language === 'en' && sessions.length === 1
                 ? 'Total 1 session'
                 : t('sessions.total').replace('{count}', String(sessions.length))}

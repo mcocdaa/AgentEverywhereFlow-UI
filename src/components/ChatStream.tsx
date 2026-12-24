@@ -179,7 +179,7 @@ export const ChatStream: React.FC<ChatStreamProps> = ({
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         {ev.step ? (
-                          <span className="text-[10px] text-purple-400/70 font-mono whitespace-nowrap">{t('stream.step')} {ev.step}</span>
+                          <span className="text-[10px] text-purple-600 dark:text-purple-400/80 font-mono tabular-nums whitespace-nowrap">{t('stream.step')} {ev.step}</span>
                         ) : null}
                         {isExpanded ? (
                           <ChevronDown className="w-3.5 h-3.5 text-purple-400 shrink-0" />
@@ -230,7 +230,7 @@ export const ChatStream: React.FC<ChatStreamProps> = ({
                         <Play className="w-3 h-3 text-amber-400 shrink-0" />
                         <span className="truncate">{code ? t('stream.executingCodeAct') : `${t('stream.action')}: ${action}`}</span>
                       </div>
-                      <span className="text-[10px] text-amber-400/80 font-mono whitespace-nowrap shrink-0">{t('stream.step')} {ev.step}</span>
+                      <span className="text-[10px] text-amber-600 dark:text-amber-400/80 font-mono tabular-nums whitespace-nowrap shrink-0">{t('stream.step')} {ev.step}</span>
                     </div>
 
                     <div className="p-2 lg:p-2.5 bg-slate-950 font-mono text-[10px] lg:text-[11px] text-emerald-300 overflow-x-auto leading-snug">
@@ -301,7 +301,7 @@ export const ChatStream: React.FC<ChatStreamProps> = ({
                           : t('stream.executionFailed')}
                       </span>
                       {ev.step ? (
-                        <span className="text-[10px] text-slate-500 font-mono whitespace-nowrap shrink-0">{t('stream.step')} {ev.step}</span>
+                        <span className="text-[10px] text-slate-500 font-mono tabular-nums whitespace-nowrap shrink-0">{t('stream.step')} {ev.step}</span>
                       ) : null}
                     </div>
 
@@ -350,7 +350,7 @@ export const ChatStream: React.FC<ChatStreamProps> = ({
                         {t('stream.agent')}
                       </span>
                       {ev.step ? (
-                        <span className="text-[10px] text-slate-500 font-mono">
+                        <span className="text-[10px] text-slate-500 font-mono tabular-nums">
                           {t('stream.step')} {ev.step}
                         </span>
                       ) : null}

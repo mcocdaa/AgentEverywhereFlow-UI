@@ -4,6 +4,7 @@ import { api } from '../../api/client'
 import type { TargetInfo } from '../../api/types'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { formatTargetTitle } from '../../i18n/translations'
+import { Tooltip } from '../Tooltip'
 
 export type TargetFilterType = 'all' | 'window' | 'display'
 
@@ -53,35 +54,33 @@ export const OsTargetsTab: React.FC<OsTargetsTabProps> = ({
             onClick={() => onFilterChange('all')}
             className={`px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 transition cursor-pointer ${
               filterType === 'all'
-                ? 'bg-slate-800 text-white font-medium'
+                ? 'bg-slate-800 text-slate-100 font-medium'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            {t('newSession.all')} ({targets.length})
+            {t('newSession.all')}
           </button>
           <button
             type="button"
             onClick={() => onFilterChange('window')}
             className={`px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 transition cursor-pointer ${
               filterType === 'window'
-                ? 'bg-slate-800 text-white font-medium'
+                ? 'bg-slate-800 text-slate-100 font-medium'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            {t('newSession.windows')} (
-            {targets.filter((item) => item.target_type === 'window').length})
+            {t('newSession.windows')}
           </button>
           <button
             type="button"
             onClick={() => onFilterChange('display')}
             className={`px-2.5 py-1 rounded-md whitespace-nowrap shrink-0 transition cursor-pointer ${
               filterType === 'display'
-                ? 'bg-slate-800 text-white font-medium'
+                ? 'bg-slate-800 text-slate-100 font-medium'
                 : 'text-slate-400 hover:text-slate-200'
             }`}
           >
-            {t('newSession.displays')} (
-            {targets.filter((item) => item.target_type === 'display').length})
+            {t('newSession.displays')}
           </button>
         </div>
 
@@ -89,26 +88,27 @@ export const OsTargetsTab: React.FC<OsTargetsTabProps> = ({
           {refreshedNotice && (
             <span
               role="status"
-              className="text-[11px] text-emerald-400 font-medium whitespace-nowrap"
+              className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium whitespace-nowrap"
             >
               {t('newSession.updated')}
             </span>
           )}
-          <button
-            type="button"
-            onClick={onRefresh}
-            disabled={loadingTargets}
-            aria-label={t('newSession.refreshTargets')}
-            title={t('newSession.refreshTargets')}
-            className="p-1.5 rounded-lg bg-slate-800/90 text-slate-300 hover:text-white border border-slate-700/70 transition disabled:opacity-50 cursor-pointer"
-          >
-            <RefreshCw
-              className={`w-3.5 h-3.5 ${
-                loadingTargets ? 'animate-spin text-indigo-400' : ''
-              }`}
-              aria-hidden="true"
-            />
-          </button>
+          <Tooltip content={t('newSession.refreshTargets')}>
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={loadingTargets}
+              aria-label={t('newSession.refreshTargets')}
+              className="p-1.5 rounded-lg bg-slate-800/90 text-slate-300 hover:text-slate-100 border border-slate-700/70 transition disabled:opacity-50 cursor-pointer"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 ${
+                  loadingTargets ? 'animate-spin text-indigo-400' : ''
+                }`}
+                aria-hidden="true"
+              />
+            </button>
+          </Tooltip>
         </div>
       </div>
 
@@ -148,18 +148,20 @@ export const OsTargetsTab: React.FC<OsTargetsTabProps> = ({
                     : 'bg-slate-950/70 border-slate-800 hover:border-slate-700 hover:bg-slate-950'
                 }`}
               >
-                <label
-                  className="absolute top-2 right-2 z-20 flex items-center justify-center w-6 h-6 rounded-md bg-slate-950/80 border border-slate-700/80 backdrop-blur-sm cursor-pointer hover:border-indigo-400 transition"
-                  title={t('newSession.toggleTargetCheck')}
+                <Tooltip
+                  content={t('newSession.toggleTargetCheck')}
+                  className="absolute top-2 right-2 z-20 inline-flex"
                 >
-                  <input
-                    type="checkbox"
-                    checked={isSelected}
-                    onChange={() => onCheckboxToggle(target.target_id)}
-                    aria-label={`${t('newSession.toggleTargetCheck')}: ${localizedTitle}`}
-                    className="w-3.5 h-3.5 accent-indigo-500 cursor-pointer"
-                  />
-                </label>
+                  <label className="flex items-center justify-center w-6 h-6 rounded-md bg-slate-950/80 border border-slate-700/80 backdrop-blur-sm cursor-pointer hover:border-indigo-400 transition">
+                    <input
+                      type="checkbox"
+                      checked={isSelected}
+                      onChange={() => onCheckboxToggle(target.target_id)}
+                      aria-label={`${t('newSession.toggleTargetCheck')}: ${localizedTitle}`}
+                      className="w-3.5 h-3.5 accent-indigo-500 cursor-pointer"
+                    />
+                  </label>
+                </Tooltip>
 
                 <button
                   type="button"
@@ -193,7 +195,7 @@ export const OsTargetsTab: React.FC<OsTargetsTabProps> = ({
                             <AppWindow className="w-4 h-4" aria-hidden="true" />
                           )}
                         </div>
-                        <span className="text-[10px] font-mono text-slate-500">
+                        <span className="text-[10px] font-mono tabular-nums text-slate-500">
                           {target.rect.width} × {target.rect.height}
                         </span>
                       </div>
@@ -220,7 +222,7 @@ export const OsTargetsTab: React.FC<OsTargetsTabProps> = ({
                     </div>
 
                     {!thumbFailed && (
-                      <span className="absolute bottom-1.5 right-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-950/80 text-slate-300 border border-slate-800/80 backdrop-blur-sm pointer-events-none">
+                      <span className="absolute bottom-1.5 right-1.5 text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded bg-slate-950/80 text-slate-300 border border-slate-800/80 backdrop-blur-sm pointer-events-none">
                         {target.rect.width}×{target.rect.height}
                       </span>
                     )}

@@ -6,6 +6,7 @@ import {
   EyeOff,
   Keyboard,
   RefreshCw,
+  Server,
   SlidersHorizontal,
   X,
 } from 'lucide-react'
@@ -19,11 +20,13 @@ import type {
 import { useLanguage } from '../i18n/LanguageContext'
 import type { TranslationKey } from '../i18n/translations'
 import { ModalDialog } from './ModalDialog'
+import { Tooltip } from './Tooltip'
 
 interface SettingsModalProps {
   isOpen: boolean
   onClose: () => void
   onConfigSaved?: (config: AppConfigResponse) => void
+  onOpenEndpointModal?: () => void
 }
 
 type ProviderId = 'openai' | 'deepseek' | 'openrouter' | 'ollama' | 'custom'
@@ -94,6 +97,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   isOpen,
   onClose,
   onConfigSaved,
+  onOpenEndpointModal,
 }) => {
   const { t } = useLanguage()
   const baseId = useId()
@@ -277,20 +281,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h1 id={titleId} className="text-sm lg:text-base font-semibold text-white truncate">
+              <h1 id={titleId} className="text-sm lg:text-base font-semibold text-slate-100 truncate">
                 {t('settings.title')}
               </h1>
-              <p className="text-xs text-slate-400 truncate">{t('settings.subtitle')}</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t('settings.close')}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition cursor-pointer shrink-0"
-          >
-            <X className="w-5 h-5" aria-hidden="true" />
-          </button>
+          <Tooltip content={t('settings.close')}>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t('settings.close')}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition cursor-pointer shrink-0"
+            >
+              <X className="w-5 h-5" aria-hidden="true" />
+            </button>
+          </Tooltip>
         </div>
 
         {/* Body */}
@@ -319,7 +324,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         className={`px-2.5 py-2 rounded-lg text-xs font-medium border text-center transition cursor-pointer whitespace-nowrap ${
                           active
                             ? 'bg-indigo-600/20 border-indigo-500/60 text-indigo-200'
-                            : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-700 hover:text-white'
+                            : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-700 hover:text-slate-100'
                         }`}
                       >
                         {t(preset.labelKey)}
@@ -592,22 +597,41 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="px-5 lg:px-6 py-3.5 border-t border-slate-800 bg-slate-950/60 flex items-center justify-end gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer whitespace-nowrap"
-          >
-            {t('settings.cancel')}
-          </button>
-          <button
-            type="submit"
-            disabled={saving || loading}
-            className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-600/30 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
-          >
-            {saving && <RefreshCw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
-            <span>{saving ? t('settings.saving') : t('settings.save')}</span>
-          </button>
+        <div className="px-5 lg:px-6 py-3.5 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between gap-2.5 shrink-0">
+          {onOpenEndpointModal ? (
+            <Tooltip content={t('settings.endpointTooltip')}>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose()
+                  onOpenEndpointModal()
+                }}
+                className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+              >
+                <Server className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{t('settings.endpoint')}</span>
+              </button>
+            </Tooltip>
+          ) : (
+            <span />
+          )}
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-slate-100 hover:bg-slate-800 transition cursor-pointer whitespace-nowrap"
+            >
+              {t('settings.cancel')}
+            </button>
+            <button
+              type="submit"
+              disabled={saving || loading}
+              className="px-4 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-sm shadow-indigo-600/30 transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              {saving && <RefreshCw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
+              <span>{saving ? t('settings.saving') : t('settings.save')}</span>
+            </button>
+          </div>
         </div>
       </form>
     </ModalDialog>

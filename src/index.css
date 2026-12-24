@@ -1,13 +1,60 @@
 @import "tailwindcss";
 @source not "../desktop";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-slate-950: #0f1115;
+  --color-slate-900: #171a21;
+  --color-slate-800: #242833;
+  --color-slate-700: #343946;
+  --color-slate-600: #525866;
+  --color-slate-500: #717786;
+  --color-slate-400: #9ca3b0;
+  --color-slate-300: #d0d4dc;
+  --color-slate-200: #e5e7ec;
+  --color-slate-100: #f4f4f6;
+  --color-slate-50: #fafafa;
+}
+
+:root {
+  color-scheme: dark;
+  --aef-bg: light-dark(#fafafa, #0f1115);
+  --aef-surface: light-dark(#ffffff, #171a21);
+  --aef-surface-elevated: light-dark(#f4f4f5, #222630);
+  --aef-border: light-dark(#e4e4e7, #242833);
+  --aef-text: light-dark(#18181b, #f4f4f6);
+  --aef-tooltip-bg: light-dark(#18181b, #232733);
+  --aef-tooltip-fg: #fafafa;
+  --aef-tooltip-border: light-dark(rgba(24, 24, 27, 0.14), rgba(255, 255, 255, 0.14));
+  --aef-backdrop: light-dark(rgba(15, 17, 21, 0.42), rgba(7, 8, 12, 0.74));
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-slate-950: #fafafa;
+  --color-slate-900: #ffffff;
+  --color-slate-800: #e4e4e7;
+  --color-slate-700: #d4d4d8;
+  --color-slate-600: #a1a1aa;
+  --color-slate-500: #71717a;
+  --color-slate-400: #52525b;
+  --color-slate-300: #3f3f46;
+  --color-slate-200: #27272a;
+  --color-slate-100: #18181b;
+  --color-slate-50: #0f1115;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
 
 @layer base {
   * {
     box-sizing: border-box;
   }
   body {
-    background-color: #0b0f19;
-    color: #f1f5f9;
+    background-color: var(--aef-bg);
+    color: var(--aef-text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     margin: 0;
     padding: 0;
@@ -19,7 +66,7 @@
   }
 }
 
-/* Native <dialog> modal scroll containment and backdrop styling (modern-web-guidance: dialog) */
+/* Native <dialog> modal scroll containment and backdrop styling */
 @layer base {
   dialog:modal {
     overscroll-behavior: contain;
@@ -28,7 +75,7 @@
   dialog::backdrop {
     overflow: hidden;
     overscroll-behavior: contain;
-    background-color: rgba(2, 6, 23, 0.76);
+    background-color: var(--aef-backdrop);
     backdrop-filter: blur(4px);
   }
 
@@ -47,6 +94,33 @@
   dialog.aef-dialog[open] {
     display: flex;
     flex-direction: column;
+  }
+}
+
+@layer components {
+  /* Top-layer popover="manual" tooltip styling */
+  .aef-tooltip {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    max-width: min(280px, calc(100vw - 16px));
+    padding: 5px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--aef-tooltip-border);
+    background-color: var(--aef-tooltip-bg);
+    color: var(--aef-tooltip-fg);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.35;
+    white-space: normal;
+    word-break: break-word;
+    box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.42);
+    pointer-events: auto;
+    z-index: 100;
+  }
+
+  .aef-tooltip:not(:popover-open):not(.aef-tooltip-open) {
+    display: none;
   }
 }
 
@@ -81,12 +155,12 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: var(--aef-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: var(--color-slate-700);
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: var(--color-slate-600);
 }

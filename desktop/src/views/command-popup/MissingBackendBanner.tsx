@@ -1,4 +1,5 @@
 import { Download, RefreshCw, Terminal } from 'lucide-react'
+import { Tooltip } from '../../../../src/components/Tooltip'
 import { CopyCommandButton } from '../../components/CopyCommandButton'
 import type { Translations } from '../../i18n/translations'
 
@@ -36,15 +37,16 @@ export function MissingBackendBanner({
             {t.missingBackendDesc}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onRestart}
-          aria-label={t.restartEngine}
-          title={t.restartEngine}
-          className="aef-toolbar-btn aef-smooth-transition inline-flex items-center justify-center rounded-lg border border-white/10 bg-white/5 px-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
-        >
-          <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
-        </button>
+        <Tooltip content={t.restartEngine}>
+          <button
+            type="button"
+            onClick={onRestart}
+            aria-label={t.restartEngine}
+            className="aef-toolbar-btn aef-smooth-transition inline-flex items-center justify-center rounded-lg border border-white/10 bg-white/5 px-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
+          >
+            <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </Tooltip>
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">

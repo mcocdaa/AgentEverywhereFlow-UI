@@ -139,7 +139,7 @@ export const CdpTargetsTab: React.FC<CdpTargetsTabProps> = ({
             type="button"
             onClick={() => onCopyCmd(CDP_LAUNCH_CMD)}
             aria-label={t('newSession.cdpCopyCmd')}
-            className="flex items-center gap-1 text-[11px] text-slate-300 hover:text-white px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 transition cursor-pointer whitespace-nowrap shrink-0"
+            className="flex items-center gap-1 text-[11px] text-slate-300 hover:text-slate-100 px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 transition cursor-pointer whitespace-nowrap shrink-0"
           >
             {copiedCmd ? (
               <>

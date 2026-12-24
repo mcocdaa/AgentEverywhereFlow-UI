@@ -78,4 +78,52 @@ describe('Production client isolation & repository hygiene', () => {
     }
     expect(leaks).toEqual([])
   })
+
+  it('enforces ergonomic UI primitives (CJK IME guards, native dialog, popover tooltips, zero Unicode status glyphs)', () => {
+    const promptSrc = fs.readFileSync(
+      path.join(REPO_ROOT, 'src', 'components', 'PromptInput.tsx'),
+      'utf8',
+    )
+    const pickerSrc = fs.readFileSync(
+      path.join(REPO_ROOT, 'desktop', 'src', 'views', 'VisualPicker.tsx'),
+      'utf8',
+    )
+    const endpointSrc = fs.readFileSync(
+      path.join(REPO_ROOT, 'src', 'components', 'EndpointModal.tsx'),
+      'utf8',
+    )
+    const exportSrc = fs.readFileSync(
+      path.join(REPO_ROOT, 'src', 'components', 'ExportModal.tsx'),
+      'utf8',
+    )
+    const tooltipSrc = fs.readFileSync(
+      path.join(REPO_ROOT, 'src', 'components', 'Tooltip.tsx'),
+      'utf8',
+    )
+    const translationsSrc = fs.readFileSync(
+      path.join(REPO_ROOT, 'src', 'i18n', 'translations.ts'),
+      'utf8',
+    )
+
+    expect(promptSrc).toContain('isComposing')
+    expect(pickerSrc).toContain('isComposing')
+    expect(endpointSrc).toContain('<ModalDialog')
+    expect(exportSrc).toContain('<ModalDialog')
+    expect(tooltipSrc).toContain('popover="manual"')
+    expect(translationsSrc).not.toMatch(/[✓⚠]/)
+
+    const rawFiles = execFileSync('git', ['ls-files', '-z', 'src/', 'desktop/src/'], {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+    })
+    const titleHits: string[] = []
+    for (const rel of rawFiles.split('\0')) {
+      if (!rel || !rel.endsWith('.tsx')) continue
+      const content = fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8')
+      if (/\btitle=/.test(content)) {
+        titleHits.push(rel)
+      }
+    }
+    expect(titleHits).toEqual([])
+  })
 })

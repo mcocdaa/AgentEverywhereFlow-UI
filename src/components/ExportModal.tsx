@@ -1,9 +1,22 @@
-import React, { useCallback, useEffect, useState } from 'react'
-import { Check, Copy, Download, FileCode, FileJson, FileText, Play, X } from 'lucide-react'
+import React, { useCallback, useEffect, useId, useState } from 'react'
+import {
+  AlertTriangle,
+  Check,
+  CheckCircle2,
+  Copy,
+  Download,
+  FileCode,
+  FileJson,
+  FileText,
+  Play,
+  X,
+} from 'lucide-react'
 import { api } from '../api/client'
 import type { SessionDetail, SessionEvent } from '../api/types'
 import { useLanguage } from '../i18n/LanguageContext'
 import { formatEventText, formatTargetTitle } from '../i18n/translations'
+import { ModalDialog } from './ModalDialog'
+import { Tooltip } from './Tooltip'
 
 interface ExportModalProps {
   isOpen: boolean
@@ -19,6 +32,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
   onClose,
 }) => {
   const { t, language } = useLanguage()
+  const titleId = useId()
   const [format, setFormat] = useState<'python' | 'yaml' | 'markdown' | 'json'>('python')
   const [copied, setCopied] = useState(false)
   const [content, setContent] = useState('')
@@ -32,17 +46,6 @@ export const ExportModal: React.FC<ExportModalProps> = ({
     errorText?: string | null
     isGenericErr?: boolean
   }>({ loading: false })
-
-  useEffect(() => {
-    if (!isOpen) return
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
 
   useEffect(() => {
     if (!replayStatus.kind) return
@@ -450,80 +453,86 @@ metadata:
   }
 
   return (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+    <ModalDialog
+      isOpen={isOpen && Boolean(session)}
+      onClose={onClose}
+      labelledBy={titleId}
+      className="w-full max-w-3xl"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-3xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden"
-      >
+      <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full shadow-2xl flex flex-col max-h-[90dvh] overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-3.5 lg:py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center border border-indigo-500/30">
-              <Download className="w-4 h-4" />
+        <div className="px-6 py-3.5 lg:py-4 border-b border-slate-800 flex items-center justify-between shrink-0 bg-slate-950/50">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-indigo-500/15 text-indigo-500 dark:text-indigo-400 flex items-center justify-center border border-indigo-500/30 shrink-0">
+              <Download className="w-4 h-4" aria-hidden="true" />
             </div>
-            <div>
-              <h3 className="text-base font-semibold text-white">{t('export.title')}</h3>
-              <p className="text-xs text-slate-400">{t('export.subtitle')}</p>
-            </div>
+            <h2 id={titleId} className="text-base font-semibold text-slate-100 truncate">
+              {t('export.title')}
+            </h2>
           </div>
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <Tooltip content={t('export.close')}>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t('export.close')}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition cursor-pointer shrink-0"
+            >
+              <X className="w-5 h-5" aria-hidden="true" />
+            </button>
+          </Tooltip>
         </div>
 
         {/* Format Selector Tabs */}
         <div className="px-6 pt-3.5 lg:pt-4 flex items-center gap-2 overflow-x-auto scrollbar-none shrink-0">
           <button
+            type="button"
             onClick={() => setFormat('python')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${
               format === 'python'
                 ? 'bg-indigo-600 text-white shadow-sm'
-                : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                : 'bg-slate-950 text-slate-400 hover:text-slate-100 border border-slate-800'
             }`}
           >
-            <FileCode className="w-3.5 h-3.5 shrink-0" />
+            <FileCode className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>{t('export.tabPython')}</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setFormat('yaml')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${
               format === 'yaml'
                 ? 'bg-indigo-600 text-white shadow-sm'
-                : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                : 'bg-slate-950 text-slate-400 hover:text-slate-100 border border-slate-800'
             }`}
           >
-            <FileCode className="w-3.5 h-3.5 shrink-0" />
+            <FileCode className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>{t('export.tabYaml')}</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setFormat('markdown')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${
               format === 'markdown'
                 ? 'bg-indigo-600 text-white shadow-sm'
-                : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                : 'bg-slate-950 text-slate-400 hover:text-slate-100 border border-slate-800'
             }`}
           >
-            <FileText className="w-3.5 h-3.5 shrink-0" />
+            <FileText className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>{t('export.tabMarkdown')}</span>
           </button>
 
           <button
+            type="button"
             onClick={() => setFormat('json')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${
               format === 'json'
                 ? 'bg-indigo-600 text-white shadow-sm'
-                : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                : 'bg-slate-950 text-slate-400 hover:text-slate-100 border border-slate-800'
             }`}
           >
-            <FileJson className="w-3.5 h-3.5 shrink-0" />
+            <FileJson className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             <span>{t('export.tabJson')}</span>
           </button>
         </div>
@@ -532,55 +541,68 @@ metadata:
         <div className="p-4 lg:p-6 flex-1 min-h-0 overflow-hidden flex flex-col gap-2.5 lg:gap-3">
           {replayStatus.message && (
             <div
-              className={`px-3.5 py-2 rounded-lg text-xs font-mono border shrink-0 ${
+              role={replayStatus.ok ? 'status' : 'alert'}
+              className={`px-3.5 py-2 rounded-lg text-xs font-mono border shrink-0 flex items-center gap-2 ${
                 replayStatus.ok
-                  ? 'bg-emerald-950/50 border-emerald-500/30 text-emerald-300'
-                  : 'bg-rose-950/50 border-rose-500/30 text-rose-300'
+                  ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-rose-500/10 border-rose-500/35 text-rose-700 dark:text-rose-300'
               }`}
             >
-              {replayStatus.message}
+              {replayStatus.kind === 'dry_run' || replayStatus.kind === 'completed' ? (
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              ) : (
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              )}
+              <span className="tabular-nums">{replayStatus.message}</span>
             </div>
           )}
-          <div className="flex-1 min-h-0 bg-slate-950 border border-slate-800 rounded-xl p-4 font-mono text-[11px] text-slate-300 overflow-y-auto whitespace-pre">
+          <div className="flex-1 min-h-0 bg-slate-950 border border-slate-800 rounded-xl p-4 font-mono text-[11px] text-slate-200 overflow-y-auto whitespace-pre">
             {content}
           </div>
         </div>
 
         {/* Footer Actions */}
         <div className="px-6 py-3.5 lg:py-4 border-t border-slate-800 bg-slate-950/60 flex items-center justify-between gap-2 shrink-0">
-          <span className="text-[11px] text-slate-500 font-mono whitespace-nowrap shrink-0">
+          <span className="text-[11px] text-slate-500 font-mono tabular-nums whitespace-nowrap shrink-0">
             {t('export.eventsRecorded').replace('{count}', String(events.length))}
           </span>
 
           <div className="flex items-center gap-2 shrink-0">
             <button
+              type="button"
               onClick={() => handleReplayViaApi(true)}
               disabled={replayStatus.loading}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-emerald-300 hover:text-white bg-emerald-950/60 hover:bg-emerald-800/60 border border-emerald-500/30 whitespace-nowrap shrink-0 transition cursor-pointer disabled:opacity-50"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 bg-emerald-500/10 border border-emerald-500/35 whitespace-nowrap shrink-0 transition cursor-pointer disabled:opacity-50"
             >
-              <Play className="w-3.5 h-3.5 fill-current shrink-0" />
+              <Play className="w-3.5 h-3.5 fill-current shrink-0" aria-hidden="true" />
               <span>{replayStatus.loading ? t('export.validating') : t('export.dryRunReplay')}</span>
             </button>
 
             <button
+              type="button"
               onClick={handleCopy}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 whitespace-nowrap shrink-0 transition cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-200 hover:text-slate-100 bg-slate-800 hover:bg-slate-700/80 whitespace-nowrap shrink-0 transition cursor-pointer"
             >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" /> : <Copy className="w-3.5 h-3.5 shrink-0" />}
+              {copied ? (
+                <Check className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+              ) : (
+                <Copy className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              )}
               <span>{copied ? t('export.copied') : t('export.copy')}</span>
             </button>
 
             <button
+              type="button"
               onClick={handleDownload}
               className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-600/30 whitespace-nowrap shrink-0 transition cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5 shrink-0" />
+              <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{t('export.download')}</span>
             </button>
           </div>
         </div>
       </div>
-    </div>
+    </ModalDialog>
   )
 }
 

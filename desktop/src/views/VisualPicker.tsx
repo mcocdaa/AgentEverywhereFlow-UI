@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { CopyCommandButton } from '../components/CopyCommandButton'
 import { TargetTypeIcon } from '../components/Icons'
+import { Tooltip } from '../../../src/components/Tooltip'
 import type { Translations } from '../i18n/translations'
 import { desktopApi } from '../lib/api'
 import {
@@ -213,6 +214,7 @@ function ThumbnailCard({
         onBindDirect(target)
       }}
       onKeyDown={(e) => {
+        if (e.nativeEvent.isComposing || e.keyCode === 229) return
         if (e.key === ' ') {
           e.preventDefault()
           onToggle(target.target_id)
@@ -441,6 +443,7 @@ export function VisualPicker({ t, onToggleLocale, daemonUrl = null }: VisualPick
   // Keyboard shortcuts: Esc to exit, Tab to toggle Hover <-> Grid
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return
       if (event.key === 'Escape') {
         event.preventDefault()
         void closePickerAndOpenCommand(null)
@@ -767,18 +770,19 @@ export function VisualPicker({ t, onToggleLocale, daemonUrl = null }: VisualPick
             className="mx-1 h-4 border-l border-white/12"
           />
 
-          <button
-            type="button"
-            data-action="toggle-locale"
-            data-testid="locale-toggle"
-            aria-label={t.localeSwitchAria}
-            title={t.localeSwitchAria}
-            onClick={onToggleLocale}
-            className="aef-toolbar-btn aef-smooth-transition inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-slate-300 hover:bg-white/[0.08] hover:text-white"
-          >
-            <Globe className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-            <span>{t.localeSwitchLabel}</span>
-          </button>
+          <Tooltip content={t.localeSwitchAria} side="bottom">
+            <button
+              type="button"
+              data-action="toggle-locale"
+              data-testid="locale-toggle"
+              aria-label={t.localeSwitchAria}
+              onClick={onToggleLocale}
+              className="aef-toolbar-btn aef-smooth-transition inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-slate-300 hover:bg-white/[0.08] hover:text-white"
+            >
+              <Globe className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+              <span>{t.localeSwitchLabel}</span>
+            </button>
+          </Tooltip>
 
           <button
             type="button"
@@ -816,7 +820,7 @@ export function VisualPicker({ t, onToggleLocale, daemonUrl = null }: VisualPick
                 />
                 <span className="truncate">{hoveredTarget.title}</span>
                 <span className="text-slate-500 shrink-0">·</span>
-                <span className="font-mono text-[11px] text-cyan-200 whitespace-nowrap shrink-0">
+                <span className="font-mono tabular-nums text-[11px] text-cyan-200 whitespace-nowrap shrink-0">
                   {Math.round(hoveredTarget.rect.width)}×{Math.round(hoveredTarget.rect.height)}
                 </span>
                 <span className="ml-1 rounded-full bg-cyan-400/15 px-1.5 py-0.5 text-[10px] font-medium text-cyan-200 whitespace-nowrap shrink-0">
@@ -843,7 +847,7 @@ export function VisualPicker({ t, onToggleLocale, daemonUrl = null }: VisualPick
               >
                 <span>{t.pickerDragRegionLabel}</span>
                 <span>·</span>
-                <span>
+                <span className="tabular-nums">
                   {dragOsRect.width} × {dragOsRect.height}
                 </span>
               </div>
@@ -878,7 +882,6 @@ export function VisualPicker({ t, onToggleLocale, daemonUrl = null }: VisualPick
                     <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
                       <Monitor className="w-3.5 h-3.5 text-indigo-400" aria-hidden="true" />
                       <span>{t.pickerDisplaysSection}</span>
-                      <span className="text-slate-600">({displayTargets.length})</span>
                     </div>
                     <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                       {displayTargets.map((item) => (
@@ -901,7 +904,6 @@ export function VisualPicker({ t, onToggleLocale, daemonUrl = null }: VisualPick
                     <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
                       <LayoutGrid className="w-3.5 h-3.5 text-cyan-400" aria-hidden="true" />
                       <span>{t.pickerWindowsSection}</span>
-                      <span className="text-slate-600">({windowTargets.length})</span>
                     </div>
                     <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
                       {windowTargets.map((item) => (

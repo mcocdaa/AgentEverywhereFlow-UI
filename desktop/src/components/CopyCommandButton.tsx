@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AlertCircle, Check, Copy } from 'lucide-react'
+import { Tooltip } from '../../../src/components/Tooltip'
 
 interface CopyCommandButtonProps {
   text: string
@@ -87,23 +88,24 @@ export function CopyCommandButton({
 
   return (
     <span className={`relative inline-flex items-center ${className}`}>
-      <button
-        type="button"
-        onClick={handleCopy}
-        aria-label={ariaLabel}
-        title={ariaLabel}
-        data-copied={status === 'copied' ? '' : undefined}
-        data-failed={status === 'failed' ? '' : undefined}
-        className="aef-toolbar-btn aef-smooth-transition inline-flex items-center justify-center rounded-md border border-white/10 bg-white/5 px-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
-      >
-        {status === 'copied' ? (
-          <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
-        ) : status === 'failed' ? (
-          <AlertCircle className="w-3.5 h-3.5 text-rose-400" aria-hidden="true" />
-        ) : (
-          <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-        )}
-      </button>
+      <Tooltip content={ariaLabel}>
+        <button
+          type="button"
+          onClick={handleCopy}
+          aria-label={ariaLabel}
+          data-copied={status === 'copied' ? '' : undefined}
+          data-failed={status === 'failed' ? '' : undefined}
+          className="aef-toolbar-btn aef-smooth-transition inline-flex items-center justify-center rounded-md border border-white/10 bg-white/5 px-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
+        >
+          {status === 'copied' ? (
+            <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+          ) : status === 'failed' ? (
+            <AlertCircle className="w-3.5 h-3.5 text-rose-400" aria-hidden="true" />
+          ) : (
+            <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+          )}
+        </button>
+      </Tooltip>
       <span
         role="status"
         className={`pointer-events-none absolute -top-7 right-0 whitespace-nowrap rounded-md border border-white/12 bg-slate-900/95 px-2 py-0.5 text-[11px] font-medium shadow-lg aef-smooth-transition ${

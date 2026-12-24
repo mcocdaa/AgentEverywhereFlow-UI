@@ -37,7 +37,7 @@ export const SessionOptionsSection: React.FC<SessionOptionsSectionProps> = ({
           >
             <div className="flex items-center gap-2 mb-1">
               <Code2 className="w-4 h-4 text-indigo-400 shrink-0" aria-hidden="true" />
-              <span className="text-xs font-semibold text-white">
+              <span className="text-xs font-semibold text-slate-100">
                 {t('newSession.modeMinimal')}
               </span>
             </div>
@@ -58,7 +58,7 @@ export const SessionOptionsSection: React.FC<SessionOptionsSectionProps> = ({
           >
             <div className="flex items-center gap-2 mb-1">
               <Layers className="w-4 h-4 text-purple-400 shrink-0" aria-hidden="true" />
-              <span className="text-xs font-semibold text-white">
+              <span className="text-xs font-semibold text-slate-100">
                 {t('newSession.modeGuarded')}
               </span>
             </div>
@@ -86,7 +86,7 @@ export const SessionOptionsSection: React.FC<SessionOptionsSectionProps> = ({
           >
             <div className="flex items-center gap-2 mb-1">
               <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" aria-hidden="true" />
-              <span className="text-xs font-semibold text-white">
+              <span className="text-xs font-semibold text-slate-100">
                 {t('newSession.permAuto')}
               </span>
             </div>
@@ -107,7 +107,7 @@ export const SessionOptionsSection: React.FC<SessionOptionsSectionProps> = ({
           >
             <div className="flex items-center gap-2 mb-1">
               <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" aria-hidden="true" />
-              <span className="text-xs font-semibold text-white">
+              <span className="text-xs font-semibold text-slate-100">
                 {t('newSession.permManual')}
               </span>
             </div>

@@ -1,5 +1,6 @@
 import type { FormEvent, KeyboardEvent, RefObject } from 'react'
 import { Square } from 'lucide-react'
+import { Tooltip } from '../../../../src/components/Tooltip'
 import { EnterReturnIcon } from '../../components/Icons'
 import type { Translations } from '../../i18n/translations'
 
@@ -52,30 +53,32 @@ export function CommandComposer({
         />
 
         {isRunning ? (
-          <button
-            type="button"
-            onClick={onStop}
-            aria-label={t.stopExecution}
-            title={t.stopExecution}
-            className="aef-smooth-transition inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl border border-rose-400/35 bg-rose-500/20 px-3 text-xs font-medium text-rose-100 hover:bg-rose-500/30"
-          >
-            <Square className="w-3 h-3 fill-current" aria-hidden="true" />
-            <span>{t.stopExecution}</span>
-          </button>
+          <Tooltip content={t.stopExecution}>
+            <button
+              type="button"
+              onClick={onStop}
+              aria-label={t.stopExecution}
+              className="aef-smooth-transition inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl border border-rose-400/35 bg-rose-500/20 px-3 text-xs font-medium text-rose-100 hover:bg-rose-500/30"
+            >
+              <Square className="w-3 h-3 fill-current" aria-hidden="true" />
+              <span>{t.stopExecution}</span>
+            </button>
+          </Tooltip>
         ) : (
-          <button
-            type="submit"
-            disabled={!hasText || disabled}
-            aria-label={t.sendActionAria}
-            title={t.sendActionAria}
-            className={`aef-smooth-transition inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${
-              hasText && !disabled
-                ? 'border-indigo-400/60 bg-indigo-500 text-white shadow-[0_0_20px_rgba(99,102,241,0.45)] hover:bg-indigo-400'
-                : 'border-white/10 bg-white/[0.04] text-slate-500 cursor-default'
-            }`}
-          >
-            <EnterReturnIcon className="w-4 h-4" />
-          </button>
+          <Tooltip content={t.sendActionAria}>
+            <button
+              type="submit"
+              disabled={!hasText || disabled}
+              aria-label={t.sendActionAria}
+              className={`aef-smooth-transition inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${
+                hasText && !disabled
+                  ? 'border-indigo-400/60 bg-indigo-500 text-white shadow-[0_0_20px_rgba(99,102,241,0.45)] hover:bg-indigo-400'
+                  : 'border-white/10 bg-white/[0.04] text-slate-500 cursor-default'
+              }`}
+            >
+              <EnterReturnIcon className="w-4 h-4" />
+            </button>
+          </Tooltip>
         )}
       </div>
     </form>

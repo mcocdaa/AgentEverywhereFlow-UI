@@ -150,7 +150,7 @@ export function ConversationStream({
                               }`}
                               aria-hidden="true"
                             />
-                            <span className="text-slate-500 shrink-0">
+                            <span className="text-slate-500 tabular-nums shrink-0">
                               {t.stepPrefix} {chip.step}
                             </span>
                             <span className="truncate">{chip.summary}</span>
@@ -251,7 +251,7 @@ export function ConversationStream({
             }`}
             aria-hidden="true"
           />
-          <span className="truncate">
+          <span className="truncate tabular-nums">
             {pendingApproval
               ? t.statusWaitingApproval
               : isRunning

@@ -242,6 +242,8 @@ export function CommandPopup({
       }
     }
 
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return
+
     if (event.key === 'Escape') {
       event.preventDefault()
       if (isSlashOpen) {
@@ -256,7 +258,6 @@ export function CommandPopup({
 
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault()
-      if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return
       if (isSlashOpen && filteredSlash.length > 0) {
         executeSlashCommand(filteredSlash[slashIndex].cmd)
         return

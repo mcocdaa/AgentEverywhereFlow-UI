@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { ArrowUp, Sparkles, Square } from 'lucide-react'
 import { useLanguage } from '../i18n/LanguageContext'
 import { translations } from '../i18n/translations'
+import { Tooltip } from './Tooltip'
 
 interface PromptInputProps {
   disabled: boolean
@@ -46,6 +47,7 @@ export const PromptInput: React.FC<PromptInputProps> = ({
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.nativeEvent.isComposing || e.keyCode === 229) return
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault()
       handleSend()
@@ -56,13 +58,14 @@ export const PromptInput: React.FC<PromptInputProps> = ({
     <div className="border-t border-slate-800 bg-slate-900/90 p-3 select-none shrink-0">
       {/* Quick Prompt Chips */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-1.5 scrollbar-none">
-        <Sparkles className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+        <Sparkles className="w-3.5 h-3.5 text-indigo-500 dark:text-indigo-400 shrink-0" aria-hidden="true" />
         {quickPrompts.map((prompt, idx) => (
           <button
             key={idx}
+            type="button"
             disabled={disabled || isExecuting}
             onClick={() => setText(prompt)}
-            className="text-[11px] text-slate-400 hover:text-slate-200 bg-slate-950/70 hover:bg-slate-800/80 px-2.5 py-1 rounded-full border border-slate-800 whitespace-nowrap transition cursor-pointer disabled:opacity-40"
+            className="text-[11px] text-slate-400 hover:text-slate-100 bg-slate-950/70 hover:bg-slate-800/80 px-2.5 py-1 rounded-full border border-slate-800 whitespace-nowrap transition cursor-pointer disabled:opacity-40"
           >
             {prompt}
           </button>
@@ -87,14 +90,14 @@ export const PromptInput: React.FC<PromptInputProps> = ({
           className="w-full bg-transparent text-xs text-slate-100 placeholder:text-slate-500 px-4 pt-3 pb-1 resize-none focus:outline-none disabled:opacity-50 select-text"
         />
 
-        <div className="flex items-center justify-between px-3 py-2 border-t border-slate-900">
+        <div className="flex items-center justify-between px-3 py-2 border-t border-slate-800/70">
           <div className="flex items-center gap-2 text-[11px] text-slate-500">
             <span>{t('prompt.maxSteps')}</span>
             <select
               value={maxSteps}
               onChange={(e) => setMaxSteps(Number(e.target.value))}
               disabled={disabled || isExecuting}
-              className="bg-slate-900 text-slate-300 rounded px-1.5 py-0.5 border border-slate-800 text-[11px] focus:outline-none cursor-pointer"
+              className="bg-slate-900 text-slate-300 rounded px-1.5 py-0.5 border border-slate-800 text-[11px] tabular-nums focus:outline-none cursor-pointer"
             >
               <option value={20}>{t('prompt.steps20')}</option>
               <option value={50}>{t('prompt.steps50')}</option>
@@ -103,23 +106,28 @@ export const PromptInput: React.FC<PromptInputProps> = ({
           </div>
 
           {isExecuting ? (
-            <button
-              type="button"
-              onClick={onAbort}
-              className="w-8 h-8 rounded-xl bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-md shadow-rose-600/30 transition active:scale-95 cursor-pointer animate-pulse"
-              title={t('prompt.stop')}
-              aria-label={t('prompt.stop')}
-            >
-              <Square className="w-3.5 h-3.5 fill-current" />
-            </button>
+            <Tooltip content={t('prompt.stop')}>
+              <button
+                type="button"
+                onClick={onAbort}
+                className="w-8 h-8 rounded-xl bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-md shadow-rose-600/30 transition active:scale-95 cursor-pointer animate-pulse"
+                aria-label={t('prompt.stop')}
+              >
+                <Square className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+              </button>
+            </Tooltip>
           ) : (
-            <button
-              onClick={handleSend}
-              disabled={!text.trim() || disabled}
-              className="w-8 h-8 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shadow-md shadow-indigo-600/30 transition active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
-            >
-              <ArrowUp className="w-4 h-4" />
-            </button>
+            <Tooltip content={t('prompt.send')}>
+              <button
+                type="button"
+                onClick={handleSend}
+                disabled={!text.trim() || disabled}
+                aria-label={t('prompt.send')}
+                className="w-8 h-8 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shadow-md shadow-indigo-600/30 transition active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+              >
+                <ArrowUp className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </Tooltip>
           )}
         </div>
       </div>

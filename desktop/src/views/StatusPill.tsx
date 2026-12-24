@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Check, Maximize2, ShieldAlert, Square, X } from 'lucide-react'
+import { Tooltip } from '../../../src/components/Tooltip'
 import type { Translations } from '../i18n/translations'
 import { desktopApi } from '../lib/api'
 import {
@@ -278,7 +279,7 @@ export function StatusPill({
               }`}
               aria-hidden="true"
             />
-            <span className="text-xs font-medium text-slate-100 whitespace-nowrap shrink-0">
+            <span className="text-xs font-medium tabular-nums text-slate-100 whitespace-nowrap shrink-0">
               {isWaitingApproval
                 ? t.pillApprovalNeeded
                 : isRunning
@@ -294,27 +295,29 @@ export function StatusPill({
           </div>
 
           <div className="flex items-center gap-1 shrink-0">
-            <button
-              type="button"
-              disabled={busyAction}
-              onClick={handleStop}
-              aria-label={t.pillStop}
-              title={t.pillStop}
-              className="aef-toolbar-btn aef-smooth-transition inline-flex items-center gap-1 rounded-full border border-rose-400/25 bg-rose-500/12 px-2 py-1 text-[11px] font-medium text-rose-200 hover:bg-rose-500/22 disabled:opacity-50"
-            >
-              <Square className="w-2.5 h-2.5 fill-current" aria-hidden="true" />
-              <span>{t.pillStop}</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleExpand}
-              aria-label={t.pillExpand}
-              title={t.pillExpand}
-              className="aef-toolbar-btn aef-smooth-transition inline-flex items-center gap-1 rounded-full border border-white/12 bg-white/[0.06] px-2 py-1 text-[11px] font-medium text-slate-200 hover:bg-white/14"
-            >
-              <Maximize2 className="w-2.5 h-2.5" aria-hidden="true" />
-              <span>{t.pillExpand}</span>
-            </button>
+            <Tooltip content={t.pillStop} side="bottom">
+              <button
+                type="button"
+                disabled={busyAction}
+                onClick={handleStop}
+                aria-label={t.pillStop}
+                className="aef-toolbar-btn aef-smooth-transition inline-flex items-center gap-1 rounded-full border border-rose-400/25 bg-rose-500/12 px-2 py-1 text-[11px] font-medium text-rose-200 hover:bg-rose-500/22 disabled:opacity-50"
+              >
+                <Square className="w-2.5 h-2.5 fill-current" aria-hidden="true" />
+                <span>{t.pillStop}</span>
+              </button>
+            </Tooltip>
+            <Tooltip content={t.pillExpand} side="bottom">
+              <button
+                type="button"
+                onClick={handleExpand}
+                aria-label={t.pillExpand}
+                className="aef-toolbar-btn aef-smooth-transition inline-flex items-center gap-1 rounded-full border border-white/12 bg-white/[0.06] px-2 py-1 text-[11px] font-medium text-slate-200 hover:bg-white/14"
+              >
+                <Maximize2 className="w-2.5 h-2.5" aria-hidden="true" />
+                <span>{t.pillExpand}</span>
+              </button>
+            </Tooltip>
           </div>
         </div>
 

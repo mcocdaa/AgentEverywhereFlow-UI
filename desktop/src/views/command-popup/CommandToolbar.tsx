@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react'
 import { AEFlowMark, TargetTypeIcon } from '../../components/Icons'
+import { Tooltip } from '../../../../src/components/Tooltip'
 import type { Translations } from '../../i18n/translations'
 import type { PermissionMode, TargetInfo } from '../../lib/types'
 
@@ -67,24 +68,25 @@ export function CommandToolbar({
           <AEFlowMark className="w-4 h-4" />
         </span>
 
-        <button
-          type="button"
-          onClick={onShowPicker}
-          title={targetSummaryText}
-          className="aef-toolbar-btn aef-smooth-transition inline-flex max-w-[205px] items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.045] px-2 py-1 text-xs font-medium text-slate-200 hover:border-indigo-400/35 hover:bg-white/[0.09] min-w-0"
-        >
-          <TargetTypeIcon
-            type={primaryTarget?.target_type ?? 'window'}
-            className="w-3.5 h-3.5 text-cyan-300/90 shrink-0"
-          />
-          <span className="truncate">{targetSummaryText}</span>
-          {selectedCount > 1 && (
-            <span className="rounded bg-indigo-500/25 px-1 text-[10px] font-semibold text-indigo-200 shrink-0">
-              +{selectedCount - 1}
-            </span>
-          )}
-          <ChevronDown className="w-3 h-3 text-slate-400 shrink-0" aria-hidden="true" />
-        </button>
+        <Tooltip content={targetSummaryText} side="bottom" className="inline-flex min-w-0">
+          <button
+            type="button"
+            onClick={onShowPicker}
+            className="aef-toolbar-btn aef-smooth-transition inline-flex max-w-[205px] items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.045] px-2 py-1 text-xs font-medium text-slate-200 hover:border-indigo-400/35 hover:bg-white/[0.09] min-w-0"
+          >
+            <TargetTypeIcon
+              type={primaryTarget?.target_type ?? 'window'}
+              className="w-3.5 h-3.5 text-cyan-300/90 shrink-0"
+            />
+            <span className="truncate">{targetSummaryText}</span>
+            {selectedCount > 1 && (
+              <span className="rounded bg-indigo-500/25 px-1 text-[10px] font-semibold tabular-nums text-indigo-200 shrink-0">
+                +{selectedCount - 1}
+              </span>
+            )}
+            <ChevronDown className="w-3 h-3 text-slate-400 shrink-0" aria-hidden="true" />
+          </button>
+        </Tooltip>
 
         <button
           type="button"
@@ -135,53 +137,60 @@ export function CommandToolbar({
           <ArrowUpRight className="w-3 h-3 text-slate-400" aria-hidden="true" />
         </button>
 
-        <button
-          type="button"
-          aria-pressed={showConfigDrawer}
-          aria-label={t.settingsAria}
-          title={t.settingsAria}
-          onClick={onToggleConfigDrawer}
-          className="aef-toolbar-btn aef-smooth-transition inline-flex items-center justify-center rounded-lg px-1.5 text-slate-400 hover:bg-white/[0.08] hover:text-slate-100"
-        >
-          <Settings className="w-3.5 h-3.5" aria-hidden="true" />
-        </button>
+        <Tooltip content={t.settingsAria} side="bottom">
+          <button
+            type="button"
+            aria-pressed={showConfigDrawer}
+            aria-label={t.settingsAria}
+            onClick={onToggleConfigDrawer}
+            className="aef-toolbar-btn aef-smooth-transition inline-flex items-center justify-center rounded-lg px-1.5 text-slate-400 hover:bg-white/[0.08] hover:text-slate-100"
+          >
+            <Settings className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </Tooltip>
 
-        <button
-          type="button"
-          data-action="toggle-locale"
-          data-testid="locale-toggle"
-          aria-label={t.localeSwitchAria}
-          title={t.localeSwitchAria}
-          onClick={onToggleLocale}
-          className="aef-toolbar-btn aef-smooth-transition inline-flex items-center gap-1 rounded-lg px-1.5 text-[11px] font-medium text-slate-300 hover:bg-white/[0.08] hover:text-white"
-        >
-          <Globe className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
-          <span>{t.localeSwitchLabel}</span>
-        </button>
+        <Tooltip content={t.localeSwitchAria} side="bottom">
+          <button
+            type="button"
+            data-action="toggle-locale"
+            data-testid="locale-toggle"
+            aria-label={t.localeSwitchAria}
+            onClick={onToggleLocale}
+            className="aef-toolbar-btn aef-smooth-transition inline-flex items-center gap-1 rounded-lg px-1.5 text-[11px] font-medium text-slate-300 hover:bg-white/[0.08] hover:text-white"
+          >
+            <Globe className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+            <span>{t.localeSwitchLabel}</span>
+          </button>
+        </Tooltip>
 
-        <button
-          type="button"
-          aria-label={canCollapseToPill ? t.collapseToPillAria : t.hideWindowAria}
-          title={canCollapseToPill ? t.collapseToPillAria : t.hideWindowAria}
-          onClick={onCollapseOrHide}
-          className="aef-toolbar-btn aef-smooth-transition inline-flex items-center justify-center rounded-lg px-1.5 text-slate-400 hover:bg-white/[0.08] hover:text-slate-100"
+        <Tooltip
+          content={canCollapseToPill ? t.collapseToPillAria : t.hideWindowAria}
+          side="bottom"
         >
-          {canCollapseToPill ? (
-            <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
-          ) : (
-            <Minus className="w-3.5 h-3.5" aria-hidden="true" />
-          )}
-        </button>
+          <button
+            type="button"
+            aria-label={canCollapseToPill ? t.collapseToPillAria : t.hideWindowAria}
+            onClick={onCollapseOrHide}
+            className="aef-toolbar-btn aef-smooth-transition inline-flex items-center justify-center rounded-lg px-1.5 text-slate-400 hover:bg-white/[0.08] hover:text-slate-100"
+          >
+            {canCollapseToPill ? (
+              <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
+            ) : (
+              <Minus className="w-3.5 h-3.5" aria-hidden="true" />
+            )}
+          </button>
+        </Tooltip>
 
-        <button
-          type="button"
-          aria-label={t.quitAppAria}
-          title={t.quitAppAria}
-          onClick={onQuit}
-          className="aef-toolbar-btn aef-smooth-transition inline-flex items-center justify-center rounded-lg px-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-200"
-        >
-          <X className="w-3.5 h-3.5" aria-hidden="true" />
-        </button>
+        <Tooltip content={t.quitAppAria} side="bottom">
+          <button
+            type="button"
+            aria-label={t.quitAppAria}
+            onClick={onQuit}
+            className="aef-toolbar-btn aef-smooth-transition inline-flex items-center justify-center rounded-lg px-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-200"
+          >
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </Tooltip>
       </div>
     </div>
   )

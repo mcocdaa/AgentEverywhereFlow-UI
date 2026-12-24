@@ -65,7 +65,7 @@ export const RegionCropTab: React.FC<RegionCropTabProps> = ({
                 className={`px-2.5 py-1 rounded-lg text-[11px] font-mono border transition cursor-pointer whitespace-nowrap ${
                   isMatch
                     ? 'bg-indigo-600/20 border-indigo-500/60 text-indigo-300'
-                    : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700 hover:text-white'
+                    : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700 hover:text-slate-100'
                 }`}
               >
                 {preset.label}

@@ -11,6 +11,7 @@ import type {
 import { useLanguage } from '../i18n/LanguageContext'
 import type { TranslationKey } from '../i18n/translations'
 import { ModalDialog } from './ModalDialog'
+import { Tooltip } from './Tooltip'
 import { CdpTargetsTab } from './new-session/CdpTargetsTab'
 import { OsTargetsTab, type TargetFilterType } from './new-session/OsTargetsTab'
 import { RegionCropTab, type RegionFormState } from './new-session/RegionCropTab'
@@ -315,20 +316,21 @@ export const NewSessionModal: React.FC<NewSessionModalProps> = ({
               <Layers className="w-4 h-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h1 id={titleId} className="text-sm lg:text-base font-semibold text-white truncate">
+              <h1 id={titleId} className="text-sm lg:text-base font-semibold text-slate-100 truncate">
                 {t('newSession.title')}
               </h1>
-              <p className="text-xs text-slate-400 truncate">{t('newSession.subtitle')}</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t('newSession.close')}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition cursor-pointer shrink-0"
-          >
-            <X className="w-5 h-5" aria-hidden="true" />
-          </button>
+          <Tooltip content={t('newSession.close')}>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={t('newSession.close')}
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition cursor-pointer shrink-0"
+            >
+              <X className="w-5 h-5" aria-hidden="true" />
+            </button>
+          </Tooltip>
         </div>
 
         <div className="p-4 lg:p-6 space-y-4 lg:space-y-5 overflow-y-auto flex-1 min-h-0">
@@ -471,7 +473,7 @@ export const NewSessionModal: React.FC<NewSessionModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 lg:py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer whitespace-nowrap"
+            className="px-4 py-1.5 lg:py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-slate-100 hover:bg-slate-800 transition cursor-pointer whitespace-nowrap"
           >
             {t('newSession.cancel')}
           </button>

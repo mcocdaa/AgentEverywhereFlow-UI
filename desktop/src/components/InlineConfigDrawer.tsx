@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent } from 'react'
 import { Check, KeyRound, X } from 'lucide-react'
+import { Tooltip } from '../../../src/components/Tooltip'
 import type { Translations } from '../i18n/translations'
 import type { ConfigPatch, ConfigResponse } from '../lib/types'
 
@@ -112,15 +113,16 @@ export function InlineConfigDrawer({
             </span>
           )}
         </div>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label={t.close}
-          title={t.close}
-          className="aef-toolbar-btn inline-flex items-center justify-center rounded-md text-slate-400 hover:bg-white/8 hover:text-slate-100"
-        >
-          <X className="w-3.5 h-3.5" aria-hidden="true" />
-        </button>
+        <Tooltip content={t.close}>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t.close}
+            className="aef-toolbar-btn inline-flex items-center justify-center rounded-md text-slate-400 hover:bg-white/8 hover:text-slate-100"
+          >
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+        </Tooltip>
       </div>
 
       {missingKeyBanner && (

@@ -347,7 +347,7 @@ export function App() {
           <div className="h-9 lg:h-11 px-4 bg-slate-950/80 border-b border-slate-800 flex items-center justify-between select-none shrink-0">
             <span className="text-xs font-semibold text-slate-200 whitespace-nowrap">{t('stream.title')}</span>
             {activeSession && (
-              <span className="text-[10px] text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded font-mono whitespace-nowrap shrink-0">
+              <span className="text-[10px] text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded font-mono whitespace-nowrap shrink-0">
                 {t('header.mode')}:{' '}
                 {activeSession.mode === 'minimal'
                   ? t('newSession.modeMinimalBadge')
@@ -408,6 +408,7 @@ export function App() {
         isOpen={isSettingsModalOpen}
         onClose={() => setIsSettingsModalOpen(false)}
         onConfigSaved={handleConfigSaved}
+        onOpenEndpointModal={() => setIsEndpointModalOpen(true)}
       />
     </div>
   )

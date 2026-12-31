@@ -12,24 +12,24 @@
   },
   "dependencies": {
     "@aeflow/client": "workspace:*",
-    "@tauri-apps/api": "^2.5.0",
+    "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-global-shortcut": "^2.2.0",
     "@tauri-apps/plugin-shell": "^2.2.0",
     "clsx": "^2.1.1",
-    "lucide-react": "^1.78.0",
+    "lucide-react": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "tailwind-merge": "^3.7.1"
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "@tauri-apps/cli": "^2.5.0",
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
     "@types/react-dom": "^19.2.7",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "~7.0.2",
-    "vite": "^8.3.8"
+    "typescript": "~7.1.2",
+    "vite": "^8.4.6"
   }
 }
